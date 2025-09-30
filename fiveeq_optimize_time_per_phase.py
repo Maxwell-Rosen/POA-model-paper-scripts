@@ -100,7 +100,7 @@ for iF in range(len(tau_FDP_nup_array)):
 
 # Log colorbar
 plt.tight_layout()
-plt.savefig('../optimize_FDP_OAP_Nsteps.pdf', bbox_inches='tight')
+plt.savefig('optimize_FDP_OAP_Nsteps.pdf', bbox_inches='tight')
 plt.show()
 
 
@@ -116,7 +116,7 @@ plt.ylabel(r'$\tau_{FDP} \nu_\parallel$')
 plt.title('Speedup for the POA scheme')
 # Log colorbar
 plt.tight_layout()
-plt.savefig('../optimize_FDP_OAP_speedup.pdf', bbox_inches='tight')
+plt.savefig('optimize_FDP_OAP_speedup.pdf', bbox_inches='tight')
 plt.close()
 
 print("Maximum speedup is ", np.max(results))

@@ -183,5 +183,5 @@ plt.xlabel(r'Step number')
 plt.legend(frameon=False, loc='upper left', bbox_to_anchor=(0.0, 0.8))
 
 plt.tight_layout()
-plt.savefig('../optimize_FDP_OAP_Nsteps_with_optimal_example_without_orbit_average.pdf', bbox_inches='tight')
+plt.savefig('optimize_FDP_OAP_Nsteps_with_optimal_example_without_orbit_average.pdf', bbox_inches='tight')
 plt.close()

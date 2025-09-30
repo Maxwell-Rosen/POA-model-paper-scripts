@@ -254,5 +254,5 @@ plt.legend(frameon=False, loc='lower left', bbox_to_anchor=(1e-6, 9e-2))
 plt.text(.5, 0.1, r'\bf (b)', fontsize=16, verticalalignment='bottom', horizontalalignment='left')
 
 plt.tight_layout()
-plt.savefig('../pareto_front.pdf', bbox_inches='tight')
+plt.savefig('pareto_front.pdf', bbox_inches='tight')
 plt.show()

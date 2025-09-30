@@ -105,5 +105,5 @@ for iF in range(len(tau_FDP_nup_array)):
             plt.text(tau_OAP_nuc_array[iO], tau_FDP_nup_array[iF], '*', color='white', ha='center', va='center', fontsize=12)
 
 plt.tight_layout()
-plt.savefig('../optimize_FDP_OAP_RMS_noise.pdf', bbox_inches='tight')
+plt.savefig('optimize_FDP_OAP_RMS_noise.pdf', bbox_inches='tight')
 plt.show()

@@ -146,5 +146,5 @@ plt.gca().spines['bottom'].set_visible(False)
 
 
 plt.tight_layout()
-plt.savefig('../phase-compression.pdf', format='pdf')
+plt.savefig('phase-compression.pdf', format='pdf')
 plt.close()

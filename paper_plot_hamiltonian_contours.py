@@ -74,5 +74,5 @@ plt.gca().set_aspect('equal', adjustable='box')
 
 plt.grid()
 plt.tight_layout()
-plt.savefig('../hamiltonian_contours.pdf')
+plt.savefig('hamiltonian_contours.pdf')
 plt.show()

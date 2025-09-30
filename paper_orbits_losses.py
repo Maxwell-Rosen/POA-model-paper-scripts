@@ -151,5 +151,5 @@ plt.gca().spines['bottom'].set_visible(False)
 
 
 plt.tight_layout()
-plt.savefig('../orbits-losses.pdf', format='pdf')
+plt.savefig('orbits-losses.pdf', format='pdf')
 plt.close()

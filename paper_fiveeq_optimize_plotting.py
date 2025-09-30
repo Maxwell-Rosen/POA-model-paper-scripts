@@ -157,6 +157,6 @@ plt.legend(frameon=False, loc='upper left', bbox_to_anchor=(0.0, 0.8))
 plt.text(11, 0, r'\bf (c)', fontsize=16, verticalalignment='bottom', horizontalalignment='left')
 
 plt.tight_layout()
-plt.savefig('../optimize_FDP_OAP_Nsteps_with_optimal_example.pdf', bbox_inches='tight')
+plt.savefig('optimize_FDP_OAP_Nsteps_with_optimal_example.pdf', bbox_inches='tight')
 # plt.show()
 plt.close()

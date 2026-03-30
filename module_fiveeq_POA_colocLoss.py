@@ -6,16 +6,16 @@ from jax import config
 config.update("jax_enable_x64", True)
 
 class feq_m:
-    def __init__(self, source_rate, collision_frequency, bounce_frequency, rk4_steps_per_cycle, 
+    def __init__(self, source_rate, collision_frequency, bounce_frequency, dt_safety, 
                  end_time, tau_OAP_nuC, tau_FDP_nupar, modulated_step_size, 
                  end_after_converged: bool = False, source_nonuniformity: float = 0.0, oa_f_lambda: float = 1.0,
-                 nu_low_pass: float = 0.0, exact_integration: bool = False):
+                 nu_low_pass: float = 0.0, exact_integration: bool = False, only_big_steps: bool = False):
         # Convert to float64 for higher precision
         self.S = jnp.float64(source_rate)
         self.nu_c = jnp.float64(collision_frequency)
         self.nu_par = jnp.float64(bounce_frequency)
         self.alpha = jnp.float64(modulated_step_size)
-        self.dt_safety = jnp.float64(rk4_steps_per_cycle)
+        self.dt_safety = jnp.float64(dt_safety)
         self.tau_OAP = jnp.float64(tau_OAP_nuC) / self.nu_c  # Time constant for OAP phase
         self.tau_FDP = jnp.float64(tau_FDP_nupar) / self.nu_par  # Time constant for FDP phase
         self.tf = jnp.float64(end_time) # end time in seconds
@@ -23,6 +23,7 @@ class feq_m:
         self.kappa = jnp.float64(source_nonuniformity)
         self.nu_low_pass = jnp.float64(nu_low_pass)  # Low-pass filter frequency
         self.exact_integration = exact_integration  # Whether to only run FDP (exact integration)
+        self.only_big_steps = only_big_steps  # Whether to only run big steps. Always takes maximimum dt, given CFL.
 
         # Precompute some constants for the equilibrium solution
         eps = self.nu_c/self.nu_par
@@ -94,18 +95,39 @@ class feq_m:
         k3 = f(t + dt/2, y + dt/2 * k2)
         k4 = f(t + dt, y + dt * k3)
         return y + dt/6 * (k1 + 2*k2 + 2*k3 + k4)
+    
+    def oavg_advance(self, y):
+        orbit_avg = (y[0] + y[1] + y[2]) / 3
+        y = y.at[0].set(y[0]*(self.oa_f_lambda) + orbit_avg*(1-self.oa_f_lambda))
+        y = y.at[1].set(y[1]*(self.oa_f_lambda) + orbit_avg*(1-self.oa_f_lambda))
+        y = y.at[2].set(y[2]*(self.oa_f_lambda) + orbit_avg*(1-self.oa_f_lambda))
+        y = y.at[5].set(y[0]) 
+        y = y.at[6].set(y[1])
+        y = y.at[7].set(y[2])
+        return y
+    
+    def rk4_step_orbit_avg(self, f, t, y, dt):
+        k1 = f(t, y)
+
+        y2 = y + dt/2 * k1
+        y2_oavg = self.oavg_advance(y2)
+        k2 = f(t + dt/2, y2_oavg)
+
+        y3 = y + dt/2 * k2
+        y3_oavg = self.oavg_advance(y3)
+        k3 = f(t + dt/2, y3_oavg)
+
+        y4 = y + dt * k3
+        y4_oavg = self.oavg_advance(y4)
+        k4 = f(t + dt, y4_oavg)
+
+        result = y + dt/6 * (k1 + 2*k2 + 2*k3 + k4)
+        result_oavg = self.oavg_advance(result)
+        return result_oavg
 
     def OAP_advance(self, args):
         t_, y_, dt_ = args
-        y_new = self.rk4_step(self.rhs_OAP, t_, y_, dt_)
-
-        orbit_avg = (y_new[0] + y_new[1] + y_new[2]) / 3
-        y_new = y_new.at[0].set(y_new[0]*(self.oa_f_lambda) + orbit_avg*(1-self.oa_f_lambda))
-        y_new = y_new.at[1].set(y_new[1]*(self.oa_f_lambda) + orbit_avg*(1-self.oa_f_lambda))
-        y_new = y_new.at[2].set(y_new[2]*(self.oa_f_lambda) + orbit_avg*(1-self.oa_f_lambda))
-        y_new = y_new.at[5].set(y_new[0])
-        y_new = y_new.at[6].set(y_new[1])
-        y_new = y_new.at[7].set(y_new[2])
+        y_new = self.rk4_step_orbit_avg(self.rhs_OAP, t_, y_, dt_)
         return dt_, y_new
 
     def FDP_advance(self, args):
@@ -122,7 +144,15 @@ class feq_m:
             eps = self.cfl_FDP() / 100
             dt = jnp.where(jnp.float64(dt <= 0.0) * jnp.float64(rem_total > 0.0), jnp.minimum(eps, rem_total), dt)
             return False, dt
-        
+
+        # If only_big_steps is True, always take the maximum CFL dt (no phase-boundary alignment)
+        if self.only_big_steps:
+            total_steps_per_cycle = self.N_step_per_OAP + self.N_step_per_FDP
+            pos_in_cycle_steps = jnp.mod(step_idx, total_steps_per_cycle)
+            in_OAP = pos_in_cycle_steps < self.N_step_per_OAP
+            dt = jnp.where(in_OAP, self.cfl_OAP(), self.cfl_FDP())
+            return in_OAP, dt
+
         # Use step index to determine phase position within cycle
         total_steps_per_cycle = self.N_step_per_OAP + self.N_step_per_FDP
         pos_in_cycle_steps = jnp.mod(step_idx, total_steps_per_cycle)

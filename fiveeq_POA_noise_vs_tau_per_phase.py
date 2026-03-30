@@ -56,7 +56,7 @@ else:
               source_rate=S,
               collision_frequency=nu_c,
               bounce_frequency=nu_par,
-              rk4_steps_per_cycle=dt_safety,
+              dt_safety=dt_safety,
               tau_FDP_nupar=tau_FDP_nup,
               tau_OAP_nuC=tau_OAP_nuc,
               end_time=t_end,
@@ -105,5 +105,5 @@ for iF in range(len(tau_FDP_nup_array)):
             plt.text(tau_OAP_nuc_array[iO], tau_FDP_nup_array[iF], '*', color='white', ha='center', va='center', fontsize=12)
 
 plt.tight_layout()
-plt.savefig('optimize_FDP_OAP_RMS_noise.pdf', bbox_inches='tight')
+plt.savefig('../optimize_FDP_OAP_RMS_noise.pdf', bbox_inches='tight')
 plt.show()

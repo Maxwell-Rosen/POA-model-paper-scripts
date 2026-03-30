@@ -134,14 +134,36 @@ plt.text(1.05, -0.1, r'Orbit/transit separatrix', fontsize=axis_fontsize, rotati
 # plt.plot(-x_bottom[len(x_bottom)//8*6], -vpar_bottom[len(x_bottom)//8*6], 'ko')
 # plt.text(-x_bottom[len(x_bottom)//8*6] - 0.02, -vpar_bottom[len(x_bottom)//8*6]+0.13, r'$f_{o3}$')
 
-plt.xlabel(r'$z$')
-plt.ylabel(r'$v_{\parallel}$')
 plt.xlim(-2, 2)
 plt.ylim(-1.9, 1.9)
 
 # Hide x and y ticks and numbers
 plt.xticks([])
 plt.yticks([])
+
+
+# Add custom arrow axes
+arrow_props = dict(arrowstyle='->', lw=2.5, color='black')
+
+# X-axis arrow configuration
+x_arrow_y_loc = -1.9  # Y location of the horizontal arrow
+x_arrow_width = 1.3   # Width of the x-axis arrow (from -1.8 to 1.8)
+x_arrow_start = -x_arrow_width/2
+x_arrow_end = x_arrow_width/2
+
+plt.annotate('', xy=(x_arrow_end, x_arrow_y_loc), xytext=(x_arrow_start, x_arrow_y_loc),
+            arrowprops=arrow_props)
+plt.text(0, x_arrow_y_loc - 0.35, r'$z$', fontsize=18, ha='center')
+
+# Y-axis arrow configuration
+y_arrow_x_loc = -2  # X location of the vertical arrow
+y_arrow_height = 2  # Height of the y-axis arrow (from -1.8 to 1.7)
+y_arrow_start = -y_arrow_height/2
+y_arrow_end = y_arrow_height/2
+
+plt.annotate('', xy=(y_arrow_x_loc, y_arrow_end), xytext=(y_arrow_x_loc, y_arrow_start),
+            arrowprops=arrow_props)
+plt.text(y_arrow_x_loc - 0.15, 0, r'$v_{\parallel}$', fontsize=18, ha='center')
 
 # Remove boarder
 plt.gca().spines['top'].set_visible(False)
@@ -151,5 +173,5 @@ plt.gca().spines['bottom'].set_visible(False)
 
 
 plt.tight_layout()
-plt.savefig('orbits-losses.pdf', format='pdf')
+plt.savefig('../orbits-losses.pdf', format='pdf')
 plt.close()

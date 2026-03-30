@@ -54,7 +54,7 @@ feq_m.fiveeq_modulated_init(
   source_rate=S,
   collision_frequency=nu_c,
   bounce_frequency=nu_par,
-  rk4_steps_per_cycle=dt_safety,
+  dt_safety=dt_safety,
   N_exact_per_trapped=N_exact_per_trapped,
   num_cycles=num_cycles,
   modulated_step_size = alpha
@@ -65,7 +65,7 @@ feq_e.fiveeq_exact_init(
   source_rate=S,
   collision_frequency=nu_c,
   bounce_frequency=nu_par,
-  rk4_steps_per_cycle=dt_safety,
+  dt_safety=dt_safety,
   num_cycles=num_cycles,
 )
 t_vals_e, y_vals_e = feq_e.fiveeq_exact_advance()

@@ -229,7 +229,7 @@ class ContinuumTrappedLineSolver:
         ax2.grid(True, alpha=0.3)
         
         plt.tight_layout()
-        plt.savefig('continuum_trapped_line_solution.tiff', dpi=500, bbox_inches='tight')
+        plt.savefig('../continuum_trapped_line_solution.tiff', dpi=500, bbox_inches='tight')
         return fig
     
     def get_parameters(self) -> dict:

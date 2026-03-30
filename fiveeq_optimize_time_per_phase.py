@@ -32,11 +32,8 @@ model_exact = feq_m.feq_m(
     source_rate=S,
     collision_frequency=nu_c,
     bounce_frequency=nu_par,
-    rk4_steps_per_cycle=dt_safety,
-    tau_FDP_nupar=1.0,
-    tau_OAP_nuC=0,
+    dt_safety=dt_safety,
     end_time=t_end,
-    modulated_step_size=alpha,
     end_after_converged=True,
     exact_integration=True
 )
@@ -61,12 +58,14 @@ else:
               source_rate=S,
               collision_frequency=nu_c,
               bounce_frequency=nu_par,
-              rk4_steps_per_cycle=dt_safety,
+              dt_safety=dt_safety,
               tau_FDP_nupar=tau_FDP_nup,
               tau_OAP_nuC=tau_OAP_nuc,
               end_time=t_end,
               modulated_step_size=alpha,
-              end_after_converged=True
+              end_after_converged=True,
+              only_big_steps=True,
+              use_jax=False,
           )
           t_vals_m, y_vals_m = model.advance()
           N_steps_modulated = len(t_vals_m) - 1
@@ -100,7 +99,7 @@ for iF in range(len(tau_FDP_nup_array)):
 
 # Log colorbar
 plt.tight_layout()
-plt.savefig('optimize_FDP_OAP_Nsteps.pdf', bbox_inches='tight')
+plt.savefig('../optimize_FDP_OAP_Nsteps.pdf', bbox_inches='tight')
 plt.show()
 
 
@@ -116,7 +115,7 @@ plt.ylabel(r'$\tau_{FDP} \nu_\parallel$')
 plt.title('Speedup for the POA scheme')
 # Log colorbar
 plt.tight_layout()
-plt.savefig('optimize_FDP_OAP_speedup.pdf', bbox_inches='tight')
+plt.savefig('../optimize_FDP_OAP_speedup.pdf', bbox_inches='tight')
 plt.close()
 
 print("Maximum speedup is ", np.max(results))
@@ -127,7 +126,7 @@ print("Maximum speedup is ", np.max(results))
 #   source_rate=S,
 #   collision_frequency=nu_c,
 #   bounce_frequency=nu_par,
-#   rk4_steps_per_cycle=dt_safety,
+#   dt_safety=dt_safety,
 #   N_step_FDP=N_step_FDP,
 #   N_step_OAP=N_step_OAP,
 #   num_cycles=num_cycles,

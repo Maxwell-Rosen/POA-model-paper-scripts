@@ -6,20 +6,21 @@ from jax import config
 config.update("jax_enable_x64", True)
 
 class feq_m:
-    def __init__(self, source_rate, collision_frequency, bounce_frequency, rk4_steps_per_cycle, 
+    def __init__(self, source_rate, collision_frequency, bounce_frequency, dt_safety, 
                  end_time, tau_OAP_nuC, tau_FDP_nupar, modulated_step_size, 
-                 end_after_converged: bool = False, source_nonuniformity: float = 1.0):
+                 end_after_converged: bool = False, source_nonuniformity: float = 1.0, only_big_steps: bool = False):
         # Convert to float64 for higher precision
         self.S = jnp.float64(source_rate)
         self.nu_c = jnp.float64(collision_frequency)
         self.nu_par = jnp.float64(bounce_frequency)
         self.alpha = jnp.float64(modulated_step_size)
-        self.dt_safety = jnp.float64(rk4_steps_per_cycle)
+        self.dt_safety = jnp.float64(dt_safety)
         self.tau_OAP = jnp.float64(tau_OAP_nuC) / self.nu_c  # Time constant for OAP phase
         self.tau_FDP = jnp.float64(tau_FDP_nupar) / self.nu_par  # Time constant for FDP phase
         self.tf = jnp.float64(end_time) # end time in seconds
         self.end_after_converged = end_after_converged
         self.source_nonuniformity = jnp.float64(source_nonuniformity) # 1 is nonuniform, 0 is uniform
+        self.only_big_steps = only_big_steps  # Whether to only run big steps. Always takes maximimum dt, given CFL.
 
         # Precompute some constants for the equilibrium solution
         eps = self.nu_c/self.nu_par
@@ -87,6 +88,15 @@ class feq_m:
         return dt_, y_new
     
     def calc_dt(self, t, step_idx):
+
+        # If only_big_steps is True, always take the maximum CFL dt (no phase-boundary alignment)
+        if self.only_big_steps:
+            total_steps_per_cycle = self.N_step_per_OAP + self.N_step_per_FDP
+            pos_in_cycle_steps = jnp.mod(step_idx, total_steps_per_cycle)
+            in_OAP = pos_in_cycle_steps < self.N_step_per_OAP
+            dt = jnp.where(in_OAP, self.cfl_OAP(), self.cfl_FDP())
+            return in_OAP, dt
+
         # Use step index to determine phase position within cycle
         total_steps_per_cycle = self.N_step_per_OAP + self.N_step_per_FDP
         pos_in_cycle_steps = jnp.mod(step_idx, total_steps_per_cycle)

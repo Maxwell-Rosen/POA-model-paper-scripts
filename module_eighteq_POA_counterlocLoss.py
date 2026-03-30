@@ -6,7 +6,7 @@ from jax import config
 config.update("jax_enable_x64", True)
 
 class feq_m:
-    def __init__(self, source_rate, collision_frequency, bounce_frequency, rk4_steps_per_cycle, 
+    def __init__(self, source_rate, collision_frequency, bounce_frequency, dt_safety, 
                  end_time, tau_OAP_nuC, tau_FDP_nupar, modulated_step_size, 
                  end_after_converged: bool = False, source_nonuniformity: float = 0.0, oa_f_lambda: float = 1.0,
                  nu_low_pass: float = 0.0, exact_integration: bool = False):
@@ -15,7 +15,7 @@ class feq_m:
         self.nu_c = jnp.float64(collision_frequency)
         self.nu_par = jnp.float64(bounce_frequency)
         self.alpha = jnp.float64(modulated_step_size)
-        self.dt_safety = jnp.float64(rk4_steps_per_cycle)
+        self.dt_safety = jnp.float64(dt_safety)
         self.tau_OAP = jnp.float64(tau_OAP_nuC) / self.nu_c  # Time constant for OAP phase
         self.tau_FDP = jnp.float64(tau_FDP_nupar) / self.nu_par  # Time constant for FDP phase
         self.tf = jnp.float64(end_time) # end time in seconds

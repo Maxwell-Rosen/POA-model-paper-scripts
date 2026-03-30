@@ -34,7 +34,7 @@ model = feq_m.feq_m(
   source_rate=S,
   collision_frequency=nu_c,
   bounce_frequency=nu_par,
-  rk4_steps_per_cycle=dt_safety,
+  dt_safety=dt_safety,
   N_step_FDP=N_step_FDP,
   N_step_OAP=N_step_OAP,
   end_time=num_cycles,
@@ -48,7 +48,7 @@ t_vals_m, y_vals_m = model.advance()
 #   source_rate=S,
 #   collision_frequency=nu_c,
 #   bounce_frequency=nu_par,
-#   rk4_steps_per_cycle=dt_safety,
+#   dt_safety=dt_safety,
 #   num_cycles=num_cycles,
 #   # end_after_converged=True
 # )
